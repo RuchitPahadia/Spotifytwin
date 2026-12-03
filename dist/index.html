@@ -6,15 +6,27 @@
 <section id="taste" class="matches"><div class="heading"><div><small>♫ &nbsp; LISTENING HISTORY</small><h2>Taste matches</h2></div><button id="reload">Refresh</button></div><p id="tasteHint"></p><div id="tasteCards" class="tiles"></div><button id="dropTaste" class="quiet" hidden>Withdraw listening profile</button></section>
 <section id="board" class="matches"><small>◷ &nbsp; COMMUNITY CHART</small><h2>Minutes leaderboard</h2><p>Total music minutes across each listener’s imported history. Uploads can cover different periods.</p><ol id="ranks"></ol></section>
 <section class="matches" id="privacy" hidden><small>◎ &nbsp; CONNECTIONS</small><h2>Your socials</h2><form id="socialForm"><label>Optional handles<input id="handles" maxlength="150" placeholder="Instagram @alias, Discord alias"></label><p>Private until you share with an individual match. Saving changes resets all sharing permissions.</p><button class="secondary">Save socials</button></form></section><p id="notice" role="status"></p></main>
-<dialog id="import"><form id="history"><button class="close" type="button" aria-label="Close">×</button><small>LISTENING HISTORY</small><h2>Find your music people</h2>
-<details open><summary>How to import your Spotify history</summary>
+<dialog id="import" aria-labelledby="import-title">
+<form id="history">
+<button class="close" type="button" aria-label="Close">×</button>
+<small>LISTENING HISTORY</small>
+<h2 id="import-title">Import your history</h2>
+<details class="import-guide">
+<summary>How to get your Spotify files</summary>
 <ol>
-<li>Sign in to <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener noreferrer"><strong>Spotify’s privacy settings</strong></a> and open <b>Download your data</b>.</li>
-<li>Request <b>Extended streaming history</b> for your full listening history, or <b>Account data</b> for the past year. Follow Spotify’s email instructions.</li>
-<li>When your download is ready, extract the ZIP. Look for music files with names like <b>Streaming_History_Audio</b> or <b>StreamingHistory_music</b> that end in <b>.json</b>.</li>
-<li>Enter a nickname below and select all the music files you want to include. Check the sharing box and select <b>Find taste matches</b>.</li>
-</ol></details>
-<label>Leaderboard alias<input id="musicAlias" required maxlength="40"></label><label>Spotify history JSON files<input type="file" multiple required accept=".json" id="files"></label><p>Your files stay in this browser. Twinwave saves your total music minutes and up to 50 top artists. Each import replaces your previous summary.</p><label><input required type="checkbox"> List my alias and minutes on the leaderboard and compare my artists with other listeners.</label><p id="importError" role="alert"></p><button class="primary">Find taste matches</button></form></dialog>
+<li><b>Request your data</b><p>Open <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener noreferrer">Spotify privacy settings</a> and select “Download your data.” Choose “Extended streaming history” for all years or “Account data” for the past year.</p></li>
+<li><b>Unzip the download</b><p>Follow Spotify’s email instructions. When the ZIP is ready, download it and extract its contents.</p></li>
+<li><b>Choose your music files</b><p>Select the JSON files beginning with <code>Streaming_History_Audio</code> or <code>StreamingHistory_music</code>. You can select several at once.</p></li>
+</ol>
+</details>
+<label>Leaderboard nickname<input id="musicAlias" required maxlength="40" placeholder="e.g. MoonTunes"></label>
+<label>Music history files<input type="file" multiple required accept=".json" id="files" aria-describedby="import-note"></label>
+<p id="import-note">Files stay in your browser. Each import replaces your saved minutes and top artists.</p>
+<label class="import-consent"><input required type="checkbox"><span>Show my nickname and minutes on the leaderboard and match me with listeners who share my artists.</span></label>
+<p id="importError" role="alert"></p>
+<button class="primary">Find taste matches</button>
+</form>
+</dialog>
 <dialog id="entry"><form><button class="close" type="button" aria-label="Close">×</button><small>WRAPPED 2026</small><h2>Enter your card</h2><p>Use your city and theirs as shown in Wrapped. Both sets of clues help us check the match in both directions.</p><label>Alias shown to possible twins<input name="alias" maxlength="40" required autocomplete="off"></label><div id="clues"></div><label><input type="checkbox" required> Include my clues in the shared pool and show my alias to matching listeners.</label><p id="error" role="alert"></p><button class="primary">Save and find my twin</button></form></dialog>
 <dialog id="info"><button class="close" aria-label="Close">×</button><small>TWINWAVE</small><h2>How it works</h2><p>Enter your own clues and the ones Wrapped gave you about your twin. A candidate appears when both cities, ages and signs line up in reverse. Optional clues narrow the search. Anyone can join with an alias. Only candidates see your alias. A match is a lead, not confirmation from Spotify.</p></dialog></body></html>
 
