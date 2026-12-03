@@ -1,0 +1,14 @@
+{
+  "name": "twinwave",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.15.15"
+  }
+}
