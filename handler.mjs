@@ -59,14 +59,14 @@ const limits=new Map();
 setInterval(()=>limits.clear(),60000).unref();
 const secure=process.env.VERCEL==='1'||process.env.PUBLIC_ORIGIN?.startsWith('https://');
 const cookie=v=>'twcard='+v+'; HttpOnly; SameSite=Strict; Path=/; '+(secure?'Secure; ':'');
-export async function handle(req,res,db,origin){
+export async function handle(req,res,db,origin,path = new URL(req.url, origin).pathname.replace(/\/$/, '')){
  const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))};
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
  res.setHeader('Cache-Control','no-store');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
  try{
  if(req.headers.host!==new URL(origin).host)return send(403,{error:'Unknown host.'});
  const routes=['/api/card','/api/taste','/api/social','/api/share'];
- if(!routes.includes(req.url))return send(404,{error:'Unknown path.'});
+ if(!routes.includes(path))return send(404,{error:'Unknown path.'});
  const token=/(?:^|; )twcard=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||'')?.[1];
  let owner=token?hash(token):'';
  if(req.method==='GET')return send(200,await state(db,owner));
@@ -74,8 +74,8 @@ export async function handle(req,res,db,origin){
  const ip=req.socket.remoteAddress,count=limits.get(ip)||0;
  if(count>=30)return send(429,{error:'Please try again in a minute.'});
  limits.set(ip,count+1);
- if(req.method==='DELETE'&&['/api/taste','/api/card'].includes(req.url)){
-  await db.prepare(req.url==='/api/card'?'DELETE FROM cards WHERE owner=?':'DELETE FROM taste WHERE owner=?').run(owner);
+ if(req.method==='DELETE'&&['/api/taste','/api/card'].includes(path)){
+  await db.prepare(path==='/api/card'?'DELETE FROM cards WHERE owner=?':'DELETE FROM taste WHERE owner=?').run(owner);
   await db.prepare('DELETE FROM shares WHERE sender=? OR recipient=?').run(owner,owner);
   if(!await db.prepare('SELECT owner FROM taste WHERE owner=? UNION SELECT owner FROM cards WHERE owner=?').get(owner,owner))await db.prepare('DELETE FROM members WHERE owner=?').run(owner);
   return send(200,await state(db,owner));
@@ -89,16 +89,16 @@ export async function handle(req,res,db,origin){
   if(!owner){const fresh=randomBytes(32).toString('hex');owner=hash(fresh);res.setHeader('Set-Cookie',cookie(fresh)+'Max-Age=31536000')}
   await db.prepare('INSERT OR IGNORE INTO members(owner,id) VALUES(?,?)').run(owner,randomBytes(16).toString('hex'));
  };
- if(req.url==='/api/card'){
+ if(path==='/api/card'){
   const card=valid(data);if(!card)return send(400,{error:'Check the city, age, sign and optional clues.'});
   await enroll();await db.prepare('INSERT OR REPLACE INTO cards VALUES(?,?,?,?)').run(owner,key(card,'you'),key(card,'twin'),JSON.stringify(card));
- }else if(req.url==='/api/taste'){
+ }else if(path==='/api/taste'){
   const {alias,minutes,artists}=data;
   if(typeof alias!=='string'||!alias.trim()||alias.length>40||!Number.isSafeInteger(minutes)||minutes<0||minutes>20000000||!Array.isArray(artists)||!artists.length||artists.length>50||artists.some(x=>typeof x!=='string'||!x.trim()||x.length>160)||new Set(artists.map(norm)).size!==artists.length)return send(400,{error:'Invalid listening summary.'});
   await enroll();await db.prepare('INSERT OR REPLACE INTO taste VALUES(?,?,?,?)').run(owner,alias.trim(),JSON.stringify(artists),minutes);
  }else{
   if(!await db.prepare('SELECT id FROM members WHERE owner=?').get(owner))return send(403,{error:'Join with a card or listening history first.'});
-  if(req.url==='/api/social'){
+  if(path==='/api/social'){
    if(typeof data.social!=='string'||data.social.length>150)return send(400,{error:'Enter up to 150 characters.'});
    await db.batch([
     ['UPDATE members SET social=? WHERE owner=?',[data.social.trim(),owner]],
